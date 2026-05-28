@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Tracker — Work Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f7f8fc;--sur:#fff;--sur2:#f2f4f9;--sur3:#eaecf4;
+  --bd:#e4e8f0;--bd2:#d0d5e8;
+  --tx:#111827;--tx2:#4b5568;--tx3:#9aa5b4;
+  --blue:#2563eb;--blt:#eff4ff;--bbd:#c7d7fd;
+  --green:#16a34a;--glt:#f0fdf4;--gbd:#86efac;
+  --amber:#d97706;--alt:#fffbeb;--abd:#fde68a;
+  --red:#dc2626;--rlt:#fef2f2;--rbd:#fca5a5;
+  --violet:#7c3aed;--vlt:#f5f3ff;--vbd:#ddd6fe;
+  --cyan:#0e7490;--clt:#ecfeff;--cbd:#a5f3fc;
+  --rose:#be185d;--roslt:#fdf2f8;--rosbd:#fbcfe8;
+  --em:#065f46;--emlt:#ecfdf5;--embd:#6ee7b7;
+  --r:10px;--r2:14px;--r3:20px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--tx);
+}
+body{background:var(--bg);min-height:100vh;}
+.app{display:flex;height:100vh;overflow:hidden;}
+.sb{width:230px;background:var(--sur);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;}
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid var(--bd);}
+.sb-brand{display:flex;align-items:center;gap:10px;}
+.sb-logo{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-logo svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.sb-name{font-size:14px;font-weight:600;}
+.sb-sub{font-size:10px;color:var(--tx3);}
+.sb-nav{flex:1;padding:8px;overflow-y:auto;}
+.sb-grp{font-size:9.5px;font-weight:600;color:var(--tx3);letter-spacing:.9px;text-transform:uppercase;padding:10px 8px 4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--tx2);transition:all .14s;margin-bottom:1px;position:relative;}
+.ni:hover{background:var(--sur2);color:var(--tx);}
+.ni.on{background:var(--blt);color:var(--blue);font-weight:500;}
+.ni.on::before{content:'';position:absolute;left:0;top:5px;bottom:5px;width:2.5px;border-radius:0 2px 2px 0;background:var(--blue);}
+.ni svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.ni-ct{margin-left:auto;font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;background:var(--sur3);color:var(--tx3);}
+.ni.on .ni-ct{background:var(--bbd);color:var(--blue);}
+.sb-foot{padding:12px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:7px;}
+.push-btn{width:100%;padding:9px;background:var(--blue);border:none;border-radius:var(--r);color:#fff;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;box-shadow:0 2px 8px rgba(37,99,235,.2);}
+.push-btn:hover{background:#1d4ed8;}
+.push-btn:disabled{opacity:.5;cursor:not-allowed;}
+.push-btn svg{width:13px;height:13px;fill:currentColor;}
+.pull-btn{width:100%;padding:8px;background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);color:var(--tx2);font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;}
+.pull-btn:hover{background:var(--sur2);border-color:var(--bd2);}
+.pull-btn:disabled{opacity:.5;cursor:not-allowed;}
+.pull-btn svg,.cfg-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.cfg-btn{width:100%;padding:7px;background:transparent;border:1px solid var(--bd);border-radius:var(--r);color:var(--tx3);font-size:11.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;}
+.cfg-btn:hover{background:var(--sur2);color:var(--tx2);}
+.sync-row{display:flex;align-items:center;justify-content:center;gap:5px;font-size:10.5px;color:var(--tx3);}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--tx3);}
+.dot.ok{background:var(--green);animation:pulse 2s infinite;}
+.dot.syn{background:var(--blue);animation:blink .7s infinite;}
+.dot.err{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+.topbar{padding:0 24px;height:58px;background:var(--sur);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.tb-t{font-size:15px;font-weight:600;}
+.tb-bc{font-size:10.5px;color:var(--tx3);}
+.add-b{padding:8px 16px;background:var(--blue);border:none;border-radius:var(--r);color:#fff;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:6px;transition:background .14s;}
+.add-b:hover{background:#1d4ed8;}
+.add-b svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;}
+.scroll{flex:1;overflow-y:auto;padding:22px 24px;}
+.setup-box{background:var(--alt);border:1px solid var(--abd);border-radius:var(--r);padding:10px 14px;margin-bottom:16px;font-size:12px;color:#78350f;display:flex;align-items:flex-start;gap:8px;line-height:1.6;}
+.setup-box svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;}
+.gbar{background:var(--sur);border:1px solid var(--bd);border-radius:8px;padding:9px 14px;margin-bottom:18px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tx2);}
+.gbar a{color:var(--blue);text-decoration:none;font-weight:500;}
+.gbar a:hover{text-decoration:underline;}
+.gbar-r{margin-left:auto;font-size:11px;color:var(--tx3);}
+.gpulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+.gpulse.off{background:var(--tx3);animation:none;}
+.gpulse.syn{background:var(--blue);animation:blink .7s infinite;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.sc{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r2);padding:18px;position:relative;overflow:hidden;transition:box-shadow .15s;}
+.sc:hover{box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.sc-acc{position:absolute;top:0;right:0;width:64px;height:64px;border-radius:0 var(--r2) 0 64px;opacity:.07;}
+.sc-lbl{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;}
+.sc-val{font-size:28px;font-weight:600;font-family:'DM Mono',monospace;line-height:1;}
+.sc-ft{font-size:10.5px;color:var(--tx3);margin-top:6px;display:flex;align-items:center;gap:4px;}
+.charts{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:20px;}
+.cc{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r2);padding:16px;}
+.cc-lbl{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;}
+.brow{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.brow-lbl{width:80px;flex-shrink:0;}
+.brow-track{flex:1;background:var(--sur3);border-radius:3px;height:5px;overflow:hidden;}
+.brow-fill{height:100%;border-radius:3px;transition:width .5s;}
+.brow-n{font-size:11px;font-weight:600;width:18px;text-align:right;}
+.dl-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);margin-bottom:7px;}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sec{margin-bottom:20px;}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-tit{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.sec-tag{font-size:10.5px;color:var(--tx3);background:var(--sur2);border:1px solid var(--bd);padding:1px 7px;border-radius:20px;font-weight:400;}
+.sec-lnk{font-size:12px;color:var(--blue);cursor:pointer;font-weight:500;}
+.sec-lnk:hover{text-decoration:underline;}
+.tw{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--sur2);}
+th{padding:9px 12px;text-align:left;font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.65px;text-transform:uppercase;border-bottom:1px solid var(--bd);}
+tbody tr{border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#f8f9fe;}
+td{padding:11px 12px;font-size:13px;vertical-align:middle;}
+.t-name{font-weight:500;}
+.t-sub{font-size:10.5px;color:var(--tx3);margin-top:2px;}
+.empty td{text-align:center;padding:40px;color:var(--tx3);font-size:13px;}
+.tbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:600;}
+.tp{background:var(--blt);color:var(--blue);}
+.tt{background:var(--vlt);color:var(--violet);}
+.te{background:var(--rlt);color:var(--red);}
+.td2{background:var(--alt);color:var(--amber);}
+.sbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:500;white-space:nowrap;}
+.sbadge::before{content:'';width:5px;height:5px;border-radius:50%;}
+.s0{background:var(--clt);color:var(--cyan);border:1px solid var(--cbd);}
+.s0::before{background:var(--cyan);}
+.s1{background:var(--blt);color:#1e40af;border:1px solid var(--bbd);}
+.s1::before{background:#1e40af;}
+.s2{background:var(--vlt);color:var(--violet);border:1px solid var(--vbd);}
+.s2::before{background:var(--violet);}
+.s3{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;}
+.s3::before{background:#1d4ed8;}
+.s4{background:var(--alt);color:#92400e;border:1px solid var(--abd);}
+.s4::before{background:#92400e;}
+.s5{background:var(--roslt);color:var(--rose);border:1px solid var(--rosbd);}
+.s5::before{background:var(--rose);}
+.s6{background:var(--glt);color:#15803d;border:1px solid var(--gbd);}
+.s6::before{background:#15803d;}
+.s7{background:var(--emlt);color:var(--em);border:1px solid var(--embd);}
+.s7::before{background:var(--em);}
+.pbar{display:flex;gap:2px;height:5px;border-radius:3px;overflow:hidden;}
+.ps{flex:1;background:var(--sur3);}
+.ps.d{background:var(--green);}
+.ps.c{background:var(--blue);}
+.ab{background:transparent;border:1px solid var(--bd);color:var(--tx3);padding:4px 9px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s;display:inline-flex;align-items:center;gap:4px;}
+.ab:hover{border-color:var(--blue);color:var(--blue);background:var(--blt);}
+.ab.del:hover{border-color:var(--red);color:var(--red);background:var(--rlt);}
+.ab svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.fbar{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+.fc{padding:4px 10px;border-radius:20px;font-size:10.5px;font-weight:500;cursor:pointer;border:1px solid var(--bd);background:var(--sur);color:var(--tx2);transition:all .12s;font-family:'DM Sans',sans-serif;}
+.fc:hover,.fc.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.ov{position:fixed;inset:0;background:rgba(17,24,39,.28);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(3px);}
+.ov.hidden{display:none;}
+.modal{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r3);width:620px;max-width:96vw;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 16px 48px rgba(0,0,0,.12);}
+.mhd{padding:18px 22px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.mtit{font-size:14px;font-weight:600;}
+.mcl{background:none;border:1px solid var(--bd);color:var(--tx3);width:28px;height:28px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.mcl:hover{background:var(--sur2);color:var(--tx);}
+.mcl svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;}
+.mbdy{padding:20px 22px;overflow-y:auto;flex:1;}
+.mft{padding:12px 22px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:7px;background:var(--sur2);}
+.steps{display:flex;align-items:center;margin-bottom:20px;}
+.step{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx3);}
+.step.on{color:var(--blue);font-weight:500;}
+.step.ok{color:var(--green);}
+.sn{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--bd2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;background:var(--sur);}
+.step.on .sn{border-color:var(--blue);background:var(--blt);color:var(--blue);}
+.step.ok .sn{border-color:var(--green);background:var(--glt);color:var(--green);}
+.step.ok .sn svg{width:9px;height:9px;stroke:var(--green);fill:none;stroke-width:2.5;}
+.sln{flex:1;height:1px;background:var(--bd);margin:0 8px;min-width:16px;}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.tc{padding:16px 10px 12px;border:1.5px solid var(--bd);border-radius:var(--r2);cursor:pointer;text-align:center;transition:all .16s;background:var(--sur);}
+.tc:hover{border-color:var(--bd2);background:var(--sur2);transform:translateY(-1px);}
+.tc.on{border-color:var(--blue);background:var(--blt);transform:translateY(-1px);}
+.tc-ico{font-size:24px;margin-bottom:7px;display:block;}
+.tc-nm{font-size:12px;font-weight:600;color:var(--tx2);}
+.tc-ds{font-size:10px;color:var(--tx3);margin-top:2px;}
+.tc.on .tc-nm{color:var(--blue);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fl{font-size:11.5px;font-weight:500;color:var(--tx2);}
+.fl em{color:var(--red);font-style:normal;}
+.fi,.fs,.fta{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;color:var(--tx);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border .12s,box-shadow .12s;width:100%;}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.fta{resize:vertical;min-height:68px;}
+.fs{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239aa5b4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer;}
+.cblock{background:var(--sur2);border:1px solid var(--bd);border-radius:var(--r2);padding:14px;margin-bottom:12px;}
+.ctit{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.7px;text-transform:uppercase;margin-bottom:10px;}
+.crow{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--bd);}
+.crow:last-child{border:none;}
+.ck{font-size:12px;color:var(--tx3);}
+.cv{font-size:12px;color:var(--tx);font-weight:500;text-align:right;}
+.nbox{border-radius:var(--r);padding:10px 14px;font-size:12px;display:flex;align-items:center;gap:8px;margin-top:10px;}
+.nbox.blue{background:var(--blt);border:1px solid var(--bbd);color:#1e40af;}
+.nbox.amber{background:var(--alt);border:1px solid var(--abd);color:#92400e;}
+.nbox svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0;}
+.btn{padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;border:none;display:inline-flex;align-items:center;gap:6px;transition:all .15s;}
+.btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;}
+.bp{background:var(--blue);color:#fff;}
+.bp:hover{background:#1d4ed8;}
+.bg2{background:var(--sur);color:var(--tx2);border:1px solid var(--bd);}
+.bg2:hover{background:var(--sur2);}
+.bs{background:var(--green);color:#fff;}
+.bs:hover{background:#15803d;}
+.bd3{background:var(--sur);color:var(--red);border:1px solid var(--bd);}
+.bd3:hover{background:var(--rlt);border-color:var(--red);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.df{background:var(--sur2);border:1px solid var(--bd);border-radius:var(--r);padding:11px;}
+.df.full{grid-column:1/-1;}
+.dl{font-size:10px;font-weight:600;color:var(--tx3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;}
+.dv{font-size:13px;color:var(--tx);font-weight:500;}
+.ed{cursor:text;padding:1px 3px;border-radius:3px;border-bottom:1px dashed transparent;transition:all .12px;}
+.ed:hover{background:var(--sur3);border-bottom-color:var(--bd2);}
+.ed:focus{outline:none;background:var(--blt);border-bottom:1px solid var(--blue);}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:11px 16px;display:flex;align-items:center;gap:9px;font-size:13px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.09);}
+.toast svg{width:15px;height:15px;flex-shrink:0;}
+@media(max-width:640px){
+  .sb{display:none;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .charts{grid-template-columns:1fr;}
+  .fgrid{grid-template-columns:1fr;}
+  .fg.full{grid-column:1;}
+  .tgrid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sb">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="sb-logo"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="5" rx="1"/></svg></div>
+        <div><div class="sb-name">Job Tracker</div><div class="sb-sub">Work Management</div></div>
+      </div>
+    </div>
+    <div class="sb-nav" id="nav"></div>
+    <div class="sb-foot">
+      <button class="push-btn" id="push-btn" onclick="pushToSheets()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.42 21l3.46-6h11.24l-3.46 6H4.42zM2 17l3.46-6 5.54 9.5H3.46L2 17zm8.08-9L7.54 3h8.92L19.08 8H10.08zm11.46 3L18.08 8 21 13z"/></svg>
+        Push to Google Sheets
+      </button>
+      <button class="pull-btn" id="pull-btn" onclick="pullFromSheets()">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Pull Latest from Sheets
+      </button>
+      <button class="cfg-btn" onclick="openConfig()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        ตั้งค่า Webhook URL
+      </button>
+      <div class="sync-row"><div class="dot" id="sdot"></div><span id="stxt">ยังไม่ได้ซิงค์</span></div>
+    </div>
+  </nav>
+  <div class="main">
+    <div class="topbar">
+      <div><div class="tb-t" id="tb-t">Dashboard</div><div class="tb-bc">Job Tracker · Overview</div></div>
+      <button class="add-b" onclick="openCreate()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create New
+      </button>
+    </div>
+    <div class="scroll" id="content"></div>
+  </div>
+</div>
+<div class="ov hidden" id="ov" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mhd"><div class="mtit" id="mtit"></div>
+      <button class="mcl" onclick="closeModal()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="mbdy" id="mbdy"></div>
+    <div class="mft" id="mft"></div>
+  </div>
+</div>
+<script>
+const TYPES=[{id:'project',label:'Project',icon:'🚀',desc:'งาน Project ขนาดใหญ่'},{id:'task',label:'Task',icon:'⚙️',desc:'งาน Function เดี่ยว'},{id:'error',label:'Error / Bug',icon:'🐛',desc:'ข้อผิดพลาด Bug Fix'},{id:'todo',label:'To Do',icon:'📋',desc:'รายการที่ต้องทำ'}];
+const STATUSES=[{id:'Requirement',c:'s0'},{id:'IT Demand',c:'s1'},{id:'IA',c:'s2'},{id:'Develop',c:'s3'},{id:'UAT',c:'s4'},{id:'Cap Deploy',c:'s5'},{id:'Launch',c:'s6'},{id:'Done',c:'s7'}];
+const PIPE=STATUSES.map(s=>s.id);
+const SCOLS={Requirement:'#0e7490','IT Demand':'#1e40af',IA:'#7c3aed',Develop:'#1d4ed8',UAT:'#92400e','Cap Deploy':'#be185d',Launch:'#15803d',Done:'#065f46'};
+const TCOLS={project:'#2563eb',task:'#7c3aed',error:'#dc2626',todo:'#d97706'};
+const PAGES=[{id:'dashboard',label:'Dashboard',ico:'grid'},{id:'project',label:'Projects',ico:'rocket'},{id:'task',label:'Tasks',ico:'tool'},{id:'error',label:'Errors / Bugs',ico:'alert'},{id:'todo',label:'To Do List',ico:'list'},{id:'all',label:'All Items',ico:'layers'}];
+const I={
+  grid:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  rocket:'<svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/></svg>',
+  tool:'<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>',
+  alert:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+  layers:'<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  arR:'<svg viewBox="0 0 24 24" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  arL:'<svg viewBox="0 0 24 24" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+};
+let data=JSON.parse(localStorage.getItem('jt_data')||'[]');
+let webhookUrl=localStorage.getItem('jt_webhook')||'';
+let sheetUrl=localStorage.getItem('jt_sheeturl')||'';
+let lastSync=localStorage.getItem('jt_lastsync')||'';
+let view='dashboard',editId=null,newItem={};
+const save=()=>{localStorage.setItem('jt_data',JSON.stringify(data));localStorage.setItem('jt_webhook',webhookUrl);localStorage.setItem('jt_sheeturl',sheetUrl);localStorage.setItem('jt_lastsync',lastSync);};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const fmt=d=>{if(!d)return '—';try{return new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});}catch{return d;}};
+const tl=t=>TYPES.find(x=>x.id===t)?.label||t;
+const ti=t=>TYPES.find(x=>x.id===t)?.icon||'📌';
+const scls=s=>STATUSES.find(x=>x.id===s)?.c||'';
+const pidx=s=>PIPE.indexOf(s);
+const now2=()=>new Date().toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'});
+const sB=s=>`<span class="sbadge ${scls(s)}">${s||'—'}</span>`;
+const tB=t=>{const m={project:'tp',task:'tt',error:'te',todo:'td2'};return `<span class="tbadge ${m[t]||''}">${ti(t)} ${tl(t)}</span>`;};
+const pB=s=>{const i=pidx(s);return `<div class="pbar">${PIPE.map((p,j)=>`<div class="ps${j<i?' d':j===i?' c':''}" title="${p}"></div>`).join('')}</div>`;};
+function setSyncUI(st,txt){const d=document.getElementById('sdot'),t=document.getElementById('stxt');if(d){d.className='dot';if(st==='ok')d.classList.add('ok');else if(st==='syn')d.classList.add('syn');else if(st==='err')d.classList.add('err');}if(t)t.textContent=txt;const pb=document.getElementById('push-btn'),pu=document.getElementById('pull-btn');const dis=st==='syn';if(pb)pb.disabled=dis;if(pu)pu.disabled=dis;}
+function updateGBar(){const el=document.getElementById('gbar-dyn');if(!el)return;if(sheetUrl){el.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="#16a34a"><path d="M4.42 21l3.46-6h11.24l-3.46 6H4.42zM2 17l3.46-6 5.54 9.5H3.46L2 17zm8.08-9L7.54 3h8.92L19.08 8H10.08zm11.46 3L18.08 8 21 13z"/></svg><div class="gpulse"></div>เชื่อมต่อ Google Sheets · <a href="${sheetUrl}" target="_blank" rel="noopener">เปิด Sheet ↗</a><span class="gbar-r">ซิงค์ล่าสุด: ${lastSync||'—'}</span>`;}else{el.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="#9aa5b4"><path d="M4.42 21l3.46-6h11.24l-3.46 6H4.42zM2 17l3.46-6 5.54 9.5H3.46L2 17zm8.08-9L7.54 3h8.92L19.08 8H10.08zm11.46 3L18.08 8 21 13z"/></svg><div class="gpulse off"></div><span style="color:var(--tx3)">ยังไม่ตั้ง Webhook URL</span><button onclick="openConfig()" style="margin-left:8px;padding:2px 9px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-size:10px;cursor:pointer;font-family:inherit;">ตั้งค่า</button>`;}}
+async function pushToSheets(){if(!webhookUrl){openConfig();return;}if(!data.length){toast('ไม่มีข้อมูล','err');return;}setSyncUI('syn','กำลัง Push...');try{const res=await fetch(webhookUrl,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'push',data})});const json=await res.json();if(!json.success)throw new Error(json.error||'Push ล้มเหลว');if(json.spreadsheetUrl)sheetUrl=json.spreadsheetUrl;lastSync=now2();save();render();updateGBar();setSyncUI('ok','Push ล่าสุด: '+lastSync);toast(`Push สำเร็จ ${data.length} รายการ ✓`,'ok');}catch(e){setSyncUI('err','Push ล้มเหลว');toast('Push ล้มเหลว: '+e.message,'err');}}
+async function pullFromSheets(){if(!webhookUrl){openConfig();return;}setSyncUI('syn','กำลัง Pull...');try{const res=await fetch(webhookUrl+'?t='+Date.now());const json=await res.json();if(!json.success)throw new Error(json.error||'Pull ล้มเหลว');const imported=(json.rows||[]).map(r=>({id:r['ID']||uid(),type:r['Type']||'project',topic:r['Topic']||'',description:r['Description']||'',requester:r['Requester']||'',product:r['Product']||'',status:r['Status']||'Requirement',requestDate:r['Request Date']||'',targetDate:r['Target Date']||'',launchDate:r['Launch Date']||'',remark:r['Remark']||'',createdAt:r['Created At']?new Date(r['Created At']).getTime()||Date.now():Date.now()})).filter(it=>it.topic);const merged=[...imported];data.forEach(local=>{if(!merged.find(m=>m.id===local.id))merged.push(local);});data=merged;lastSync=now2();save();renderNav();render();updateGBar();setSyncUI('ok','Pull ล่าสุด: '+lastSync);toast(`Pull สำเร็จ ${imported.length} รายการ ✓`,'ok');}catch(e){setSyncUI('err','Pull ล้มเหลว');toast('Pull ล้มเหลว: '+e.message,'err');}}
+function openConfig(){setModal('⚙️ ตั้งค่า Webhook URL',`<div class="nbox amber" style="margin-bottom:14px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div>วาง <strong>Apps Script Web App URL</strong> ที่ได้จากการ Deploy<br>ดูคู่มือใน <strong>SETUP.md</strong></div></div><div class="fg"><label class="fl">Apps Script Web App URL <em>*</em></label><input class="fi" id="wh-url" placeholder="https://script.google.com/macros/s/.../exec" value="${webhookUrl}"></div>${sheetUrl?`<div style="margin-top:10px;font-size:11px;color:var(--tx2);">Sheet ปัจจุบัน: <a href="${sheetUrl}" target="_blank" style="color:var(--blue)">${sheetUrl.slice(0,55)}...</a></div>`:''}`,`<button class="btn bg2" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveConfig()">${I.check} บันทึก</button>`);}
+function saveConfig(){const v=document.getElementById('wh-url')?.value.trim();if(!v||!v.startsWith('https://')){toast('URL ไม่ถูกต้อง','err');return;}webhookUrl=v;save();closeModal();updateGBar();render();toast('บันทึก Webhook URL แล้ว ✓','ok');}
+function renderNav(){document.getElementById('nav').innerHTML=`<div class="sb-grp">Navigation</div>`+PAGES.map(p=>{const cnt=(p.id==='dashboard'||p.id==='all')?data.length:data.filter(x=>x.type===p.id).length;return `<div class="ni${view===p.id?' on':''}" onclick="nav('${p.id}')">${I[p.ico]||''}${p.label}${cnt>0?`<span class="ni-ct">${cnt}</span>`:''}</div>`;}).join('');}
+function nav(v){view=v;renderNav();document.getElementById('tb-t').textContent=PAGES.find(x=>x.id===v)?.label||'';render();}
+function render(){const el=document.getElementById('content');if(view==='dashboard'){el.innerHTML=renderDash();setTimeout(drawDonut,80);return;}const items=view==='all'?data:data.filter(x=>x.type===view);el.innerHTML=renderList(items,view==='all'?null:view);}
+function renderDash(){const total=data.length,done=data.filter(x=>x.status==='Done').length,indev=data.filter(x=>x.status==='Develop').length,over=data.filter(x=>x.targetDate&&new Date(x.targetDate)<new Date()&&x.status!=='Done').length;const byT=TYPES.map(t=>({...t,n:data.filter(x=>x.type===t.id).length}));const byS=STATUSES.map(s=>({...s,n:data.filter(x=>x.status===s.id).length}));const recent=data.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);return `${!webhookUrl?`<div class="setup-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div>ยังไม่ตั้ง Webhook URL — <span onclick="openConfig()" style="cursor:pointer;text-decoration:underline;font-weight:600;">ตั้งค่าตอนนี้</span> เพื่อ Push/Pull Google Sheets</div></div>`:''}<div class="gbar" id="gbar-dyn"></div><div class="stats">${[['Total Items',total,'#2563eb','งานทั้งหมด'],['Done',done,'#16a34a',Math.round(done/Math.max(total,1)*100)+'% สำเร็จ'],['Developing',indev,'#1d4ed8','กำลัง Develop'],['Overdue',over,'#dc2626','เกิน Target']].map(([l,v,c,s])=>`<div class="sc"><div class="sc-acc" style="background:${c}"></div><div class="sc-lbl">${l}</div><div class="sc-val" style="color:${c}">${v}</div><div class="sc-ft">${s}</div></div>`).join('')}</div><div class="charts"><div class="cc"><div class="cc-lbl">Pipeline Status</div>${byS.map(s=>`<div class="brow"><div class="brow-lbl">${sB(s.id)}</div><div class="brow-track"><div class="brow-fill" style="width:${total&&s.n?Math.round(s.n/total*100):0}%;background:${SCOLS[s.id]||'#888'}"></div></div><div class="brow-n">${s.n}</div></div>`).join('')}</div><div class="cc"><div class="cc-lbl">ประเภทงาน</div><canvas id="donut" width="160" height="120" style="display:block;margin:0 auto 10px;"></canvas>${byT.map(t=>`<div class="dl-row"><div class="dl-dot" style="background:${TCOLS[t.id]}"></div>${t.icon} ${t.label}<span style="margin-left:auto;font-weight:600">${t.n}</span></div>`).join('')}</div></div><div class="sec"><div class="sec-hd"><div class="sec-tit">รายการล่าสุด <span class="sec-tag">${recent.length} รายการ</span></div><span class="sec-lnk" onclick="nav('all')">ดูทั้งหมด →</span></div><div class="tw"><table><thead><tr><th>Type</th><th>Topic</th><th>Requester</th><th>Status</th><th>Pipeline</th><th>Target</th></tr></thead><tbody>${!recent.length?`<tr class="empty"><td colspan="6">ยังไม่มีข้อมูล — กด Create New เพื่อเริ่มต้น 🚀</td></tr>`:recent.map(it=>`<tr onclick="viewItem('${it.id}')"><td>${tB(it.type)}</td><td><div class="t-name">${it.topic}</div><div class="t-sub">${it.product||''}</div></td><td style="font-size:12px;color:var(--tx2)">${it.requester||'—'}</td><td>${sB(it.status)}</td><td style="min-width:110px">${pB(it.status)}</td><td style="font-size:12px;color:var(--tx2)">${fmt(it.targetDate)}</td></tr>`).join('')}</tbody></table></div></div>`;}
+function drawDonut(){updateGBar();const c=document.getElementById('donut');if(!c)return;const ctx=c.getContext('2d');const vals=TYPES.map(t=>data.filter(x=>x.type===t.id).length);const total=vals.reduce((a,b)=>a+b,0)||1;let angle=-Math.PI/2;ctx.clearRect(0,0,160,120);vals.forEach((v,i)=>{const sl=(v/total)*Math.PI*2||.01;ctx.beginPath();ctx.moveTo(80,60);ctx.arc(80,60,44,angle,angle+sl);ctx.closePath();ctx.fillStyle=Object.values(TCOLS)[i];ctx.fill();angle+=sl;});ctx.beginPath();ctx.arc(80,60,27,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.fillStyle='#111827';ctx.font='bold 14px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(total,80,54);ctx.fillStyle='#9aa5b4';ctx.font='9px DM Sans,sans-serif';ctx.fillText('items',80,67);}
+function renderList(items,ft){return `<div class="sec"><div class="sec-hd"><div class="sec-tit">${ft?ti(ft)+' '+tl(ft)+' List':'All Items'} <span class="sec-tag" id="lcnt">${items.length} รายการ</span></div><div class="fbar"><span style="font-size:10.5px;color:var(--tx3)">Status:</span><span class="fc on" onclick="flt('',this,'${ft||''}')">ทั้งหมด</span>${STATUSES.map(s=>`<span class="fc" onclick="flt('${s.id}',this,'${ft||''}')">${s.id}</span>`).join('')}</div></div><div class="tw"><table><thead><tr>${!ft?'<th>Type</th>':''}<th>Topic</th><th>Requester</th><th>Product</th><th>Status</th><th>Request Date</th><th>Target Date</th><th>Launch Date</th><th>Action</th></tr></thead><tbody id="lb">${trows(items,!ft)}</tbody></table></div></div>`;}
+function trows(items,showT=true){if(!items.length)return `<tr class="empty"><td colspan="${showT?9:8}">ยังไม่มีรายการ</td></tr>`;return items.map(it=>`<tr onclick="viewItem('${it.id}')">${showT?`<td>${tB(it.type)}</td>`:''}<td><div class="t-name">${it.topic}</div><div class="t-sub">${(it.description||'').slice(0,50)}${(it.description||'').length>50?'…':''}</div></td><td style="font-size:12px;color:var(--tx2)">${it.requester||'—'}</td><td style="font-size:12px;color:var(--tx2)">${it.product||'—'}</td><td>${sB(it.status)}</td><td style="font-size:12px;color:var(--tx2)">${fmt(it.requestDate)}</td><td style="font-size:12px;color:var(--tx2)">${fmt(it.targetDate)}</td><td style="font-size:12px;color:var(--green)">${fmt(it.launchDate)}</td><td onclick="event.stopPropagation()" style="white-space:nowrap"><button class="ab" onclick="openEdit('${it.id}')">${I.edit} Edit</button><button class="ab del" onclick="delItem('${it.id}')">${I.trash}</button></td></tr>`).join('');}
+function flt(val,el,type){document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));el.classList.add('on');const base=type?data.filter(x=>x.type===type):data;const f=val?base.filter(x=>x.status===val):base;document.getElementById('lb').innerHTML=trows(f,!type);document.getElementById('lcnt').textContent=f.length+' รายการ';}
+function viewItem(id){const it=data.find(x=>x.id===id);if(!it)return;setModal(`${ti(it.type)} ${it.topic}`,`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px;">${tB(it.type)} ${sB(it.status)}<span style="margin-left:auto;font-size:10px;color:var(--tx3)">ID: ${it.id}</span></div><div style="margin-bottom:3px;font-size:9.5px;font-weight:600;color:var(--tx3);letter-spacing:.4px;text-transform:uppercase;">Pipeline</div>${pB(it.status)}<div style="display:flex;justify-content:space-between;margin:2px 0 14px;"><span style="font-size:8.5px;color:var(--tx3)">Requirement</span><span style="font-size:8.5px;color:var(--tx3)">Done</span></div><div class="dg">${[['Topic',it.topic,'topic',false],['Product',it.product,'product',false],['Requester',it.requester,'requester',false],['Status','__s__','',false],['Request Date',fmt(it.requestDate),'',false],['Target Date',fmt(it.targetDate),'',false],['Launch Date',fmt(it.launchDate),'',false],['Remark',it.remark,'remark',false],['Description / Scope',it.description,'description',true]].map(([k,v,field,full])=>`<div class="df${full?' full':''}"><div class="dl">${k}</div><div class="dv">${field&&field!=='status'?`<span class="ed" contenteditable="true" onblur="qEdit('${id}','${field}',this.textContent)">${v||'—'}</span>`:v==='__s__'?sB(it.status):(v||'—')}</div></div>`).join('')}</div>`,`<button class="btn bd3" onclick="delItem('${id}');closeModal()">${I.trash} Delete</button><button class="btn bg2" onclick="closeModal()">Close</button><button class="btn bp" onclick="openEdit('${id}')">${I.edit} Edit</button>`);}
+function qEdit(id,field,val){const it=data.find(x=>x.id===id);if(!it)return;it[field]=val.trim();save();render();}
+function openCreate(){newItem={status:'Requirement'};showS1();}
+function showS1(){setModal('Create New Item',`${stpBar(1)}<p style="font-size:12px;color:var(--tx2);margin-bottom:12px;">เลือกประเภทงาน</p><div class="tgrid">${TYPES.map(t=>`<div class="tc${newItem.type===t.id?' on':''}" onclick="selT('${t.id}')"><span class="tc-ico">${t.icon}</span><div class="tc-nm">${t.label}</div><div class="tc-ds">${t.desc}</div></div>`).join('')}</div>`,`<button class="btn bg2" onclick="closeModal()">Cancel</button><button class="btn bp" id="s1n" onclick="goS2()" ${newItem.type?'':'disabled'}>Next ${I.arR}</button>`);}
+function selT(t){newItem.type=t;document.querySelectorAll('.tc').forEach((c,i)=>c.classList.toggle('on',TYPES[i].id===t));const b=document.getElementById('s1n');if(b)b.disabled=false;}
+function goS2(){if(!newItem.type)return;setModal('กรอกข้อมูล — '+tl(newItem.type),stpBar(2)+formH(),`<button class="btn bg2" onclick="showS1()">${I.arL} Back</button><button class="btn bp" onclick="goS3()">Review ${I.arR}</button>`);}
+function formH(){return `<div class="fgrid"><div class="fg full"><label class="fl">Topic / ชื่องาน <em>*</em></label><input class="fi" id="f-t" placeholder="ระบุชื่องาน..." value="${newItem.topic||''}"></div><div class="fg full"><label class="fl">Description / Scope</label><textarea class="fta" id="f-d">${newItem.description||''}</textarea></div><div class="fg"><label class="fl">Requester</label><input class="fi" id="f-r" value="${newItem.requester||''}"></div><div class="fg"><label class="fl">Product</label><input class="fi" id="f-p" value="${newItem.product||''}"></div><div class="fg"><label class="fl">Status</label><select class="fs" id="f-s">${STATUSES.map(s=>`<option value="${s.id}"${newItem.status===s.id?' selected':''}>${s.id}</option>`).join('')}</select></div><div class="fg"><label class="fl">Request Date</label><input type="date" class="fi" id="f-rd" value="${newItem.requestDate||''}"></div><div class="fg"><label class="fl">Target Date</label><input type="date" class="fi" id="f-td" value="${newItem.targetDate||''}"></div><div class="fg"><label class="fl">Launch Date จริง</label><input type="date" class="fi" id="f-ld" value="${newItem.launchDate||''}"></div><div class="fg full"><label class="fl">Remark / Note</label><textarea class="fta" id="f-rm">${newItem.remark||''}</textarea></div></div>`;}
+function collect(){newItem.topic=document.getElementById('f-t')?.value.trim();newItem.description=document.getElementById('f-d')?.value.trim();newItem.requester=document.getElementById('f-r')?.value.trim();newItem.product=document.getElementById('f-p')?.value.trim();newItem.status=document.getElementById('f-s')?.value||'Requirement';newItem.requestDate=document.getElementById('f-rd')?.value;newItem.targetDate=document.getElementById('f-td')?.value;newItem.launchDate=document.getElementById('f-ld')?.value;newItem.remark=document.getElementById('f-rm')?.value.trim();}
+function goS3(){collect();if(!newItem.topic){toast('กรุณาใส่ชื่อ Topic','err');return;}const rows=[['ประเภท',ti(newItem.type)+' '+tl(newItem.type)],['Topic',newItem.topic],['Description',newItem.description||'—'],['Requester',newItem.requester||'—'],['Product',newItem.product||'—'],['Status',newItem.status],['Request Date',fmt(newItem.requestDate)],['Target Date',fmt(newItem.targetDate)],['Launch Date',fmt(newItem.launchDate)],['Remark',newItem.remark||'—']];setModal('ยืนยันข้อมูล',`${stpBar(3)}<div class="cblock"><div class="ctit">ข้อมูลสรุป</div>${rows.map(([k,v])=>`<div class="crow"><span class="ck">${k}</span><span class="cv">${v}</span></div>`).join('')}</div><div class="nbox blue"><svg viewBox="0 0 24 24" fill="#1e40af" width="13" height="13"><path d="M4.42 21l3.46-6h11.24l-3.46 6H4.42zM2 17l3.46-6 5.54 9.5H3.46L2 17zm8.08-9L7.54 3h8.92L19.08 8H10.08zm11.46 3L18.08 8 21 13z"/></svg>บันทึกแล้วกด Push to Google Sheets เพื่อซิงค์</div>`,`<button class="btn bg2" onclick="goS2()">${I.arL} แก้ไข</button><button class="btn bs" onclick="confirmCreate()">${I.check} ยืนยันและบันทึก</button>`);}
+function confirmCreate(){data.push({...newItem,id:uid(),createdAt:Date.now()});save();closeModal();renderNav();render();toast('บันทึกสำเร็จ ✓','ok');}
+function openEdit(id){const it=data.find(x=>x.id===id);if(!it)return;editId=id;newItem={...it};setModal('แก้ไข — '+it.topic,`<div style="font-size:10px;color:var(--tx3);margin-bottom:12px;display:flex;align-items:center;gap:5px;">${I.edit} กำลังแก้ไขรายการ</div>`+formH(),`<button class="btn bg2" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveEdit()">${I.edit} บันทึก</button>`);}
+function saveEdit(){collect();if(!newItem.topic){toast('กรุณาใส่ Topic','err');return;}const idx=data.findIndex(x=>x.id===editId);if(idx>=0)data[idx]={...data[idx],...newItem};save();closeModal();renderNav();render();toast('อัปเดตสำเร็จ ✓','ok');}
+function delItem(id){if(!confirm('ลบรายการนี้?'))return;data=data.filter(x=>x.id!==id);save();renderNav();render();toast('ลบแล้ว','ok');}
+function stpBar(cur){return `<div class="steps">${['เลือกประเภท','กรอกข้อมูล','ยืนยัน'].map((s,i)=>{const n=i+1,done=n<cur,on=n===cur;return `<div class="step${on?' on':done?' ok':''}"><div class="sn">${done?I.check:n}</div><span>${s}</span></div>${i<2?'<div class="sln"></div>':''}`;}).join('')}</div>`;}
+function setModal(t,b,f){document.getElementById('mtit').textContent=t;document.getElementById('mbdy').innerHTML=b;document.getElementById('mft').innerHTML=f;document.getElementById('ov').classList.remove('hidden');}
+function closeModal(){document.getElementById('ov').classList.add('hidden');editId=null;}
+function toast(msg,type='ok'){const el=document.createElement('div');el.className='toast';const icon=type==='ok'?'<svg viewBox="0 0 24 24" stroke-width="2.5" stroke="#16a34a" fill="none"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24" stroke-width="2" stroke="#dc2626" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>';el.innerHTML=icon+msg;document.body.appendChild(el);setTimeout(()=>el.remove(),3500);}
+renderNav();render();if(lastSync)setSyncUI('ok','Push ล่าสุด: '+lastSync);
+</script>
+</body>
+</html>
